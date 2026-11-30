@@ -91,6 +91,16 @@
             >
               <span class="tm-icon tm-chat-icon"></span>
             </div>
+            <!-- Phiên mới: mở thêm tab UltraViewer riêng (instance mới, chưa
+                 kết nối) để remote nhiều máy cùng lúc. Phiên hiện tại vẫn chạy
+                 nền khi chuyển tab (KeepAlive giữ nguyên instance). -->
+            <div
+              v-tooltip="$t('i18nCommon.ultraViewer.newSession')"
+              class="flex toolbar-btn"
+              @click="openNewSession"
+            >
+              <span class="tm-icon tm-plus-icon"></span>
+            </div>
           </template>
           <template #toolbar-right>
             <div class="flex" style="margin-left: 16px">
@@ -370,6 +380,7 @@ import TMInput from "@/components/TMInput.vue";
 import TMUltraViewerChatBox from "@/views/dialogs/ultraviewer/TMUltraViewerChatBox.vue";
 import TMDialogUtil, { TMDialogEnum } from "@/common/TMDialogUtil.js";
 import { TMRemoteDesktopMixin } from "@/mixins/TMRemoteDesktopMixin.js";
+import { useTabManager } from "@/stores/TMTabManager.js";
 
 // Tên hiển thị gửi cho máy đối tác: sinh tự động 5 ký tự ngẫu nhiên + "-PC".
 const DISPLAY_NAME_ALPHABET =
@@ -388,6 +399,10 @@ export default {
   name: "TMRemoteDesktopUltraViewer",
   extends: TMToolBase,
   mixins: [TMRemoteDesktopMixin],
+  setup() {
+    const { duplicateTab, setTabTitle } = useTabManager();
+    return { duplicateTab, setTabTitle };
+  },
   components: {
     TMSubSidebar,
     TMRemoteDesktopUltraViewerHelp,
@@ -722,6 +737,8 @@ export default {
           me.updateViewOffset();
           // Lưu profile (ID + mật khẩu + tên + danh tính) để lần sau khỏi nhập.
           me.saveProfile();
+          // Gắn ID máy đối tác lên tiêu đề tab để phân biệt các phiên.
+          me.setSessionTabTitle(id);
           me.isDirectRoute = client.is_direct_route();
           if (me.isDirectRoute) {
             me.addLog(
@@ -792,6 +809,7 @@ export default {
             `${me.$t("i18nCommon.ultraViewer.sessionEnded")}: ${message}`,
             "warn",
           );
+          me.setSessionTabTitle("");
         });
 
         const canvas = me.$refs.uvCanvas;
@@ -829,8 +847,35 @@ export default {
       }
     },
 
+    /**
+     * Mở tab phiên remote mới: bản sao của tab này với instance component mới
+     * hoàn toàn (chưa kết nối). Phiên cũ vẫn chạy nền nhờ KeepAlive giữ
+     * nguyên instance khi chuyển tab.
+     */
+    openNewSession() {
+      let me = this;
+      if (!me.tabId) return;
+      me.duplicateTab(me.tabId);
+    },
+
+    /**
+     * Gắn ID máy đối tác vào tiêu đề tab để phân biệt các phiên đang mở
+     * (nhiều tab cùng tool). Truyền rỗng thì trả về tiêu đề mặc định.
+     */
+    setSessionTabTitle(partnerId) {
+      let me = this;
+      if (!me.tabId) return;
+      me.setTabTitle(
+        me.tabId,
+        partnerId
+          ? { title: partnerId, titleFull: partnerId, append: true }
+          : null,
+      );
+    },
+
     handleDisconnect() {
       let me = this;
+      me.setSessionTabTitle("");
       if (me.client) {
         try {
           me.client.release_input();

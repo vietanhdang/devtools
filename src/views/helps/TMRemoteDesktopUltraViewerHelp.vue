@@ -50,6 +50,9 @@
         <p class="section-text">
           {{ $t("i18nHelp.ultraViewer.features.direct") }}
         </p>
+        <p class="section-text">
+          {{ $t("i18nHelp.ultraViewer.features.multiSession") }}
+        </p>
       </div>
 
       <div class="help-section">

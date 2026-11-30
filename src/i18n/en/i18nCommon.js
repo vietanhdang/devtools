@@ -958,6 +958,7 @@ export default {
     },
     ultraViewer: {
       title: "Remote Desktop (UltraViewer)",
+      newSession: "Open a new remote session (separate tab)",
       monitorTooltip: "The partner has {count} monitors — viewing: {monitor}",
       singleMonitor: "The partner has 1 monitor",
       switchMonitor: "Switch monitor",

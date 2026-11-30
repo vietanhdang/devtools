@@ -556,6 +556,8 @@ export default {
         agent: "Cần chạy Agent app để kết nối qua relay.",
         direct:
           "Kết nối LAN trực tiếp (bật ở khung Kết nối): khi 2 máy cùng mạng LAN thì màn hình đi thẳng giữa 2 máy, không qua relay nên độ trễ thấp hơn.",
+        multiSession:
+          "Nhiều phiên cùng lúc: bấm nút dấu cộng trên thanh công cụ để mở thêm tab phiên mới — các phiên đang chạy vẫn tiếp tục ở tab của chúng.",
       },
       troubleshooting: {
         title: "Xử lý sự cố",

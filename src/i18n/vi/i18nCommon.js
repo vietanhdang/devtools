@@ -953,6 +953,7 @@ export default {
     },
     ultraViewer: {
       title: "Máy tính từ xa (UltraViewer)",
+      newSession: "Mở phiên remote mới (tab riêng)",
       monitorTooltip: "Máy đối tác có {count} màn hình — đang xem: {monitor}",
       singleMonitor: "Máy đối tác có 1 màn hình",
       switchMonitor: "Chuyển màn hình",

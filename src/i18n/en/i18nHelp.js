@@ -564,6 +564,8 @@ export default {
         agent: "Requires the Agent app to reach the relay.",
         direct:
           "Direct LAN connection (enable it in the Connection panel): when both computers share the same LAN the screen stream goes straight between them instead of through the relay, so the latency is lower.",
+        multiSession:
+          "Multiple sessions: click the plus button on the toolbar to open another session tab — running sessions continue in their own tabs.",
       },
       troubleshooting: {
         title: "Troubleshooting",
