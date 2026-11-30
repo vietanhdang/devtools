@@ -349,28 +349,51 @@ if (Test-Path $webDist) { Remove-Item $webDist -Recurse -Force }
 New-Item -ItemType Directory -Force $webDist | Out-Null
 Copy-Item (Join-Path $RepoDir "dist\*") $webDist -Recurse -Force
 
-# ---------- 8. Keo x/crypto cho bcrypt (pin ban tuong thich Go 1.25) ----------
-Step "go get x/crypto (tm_core_service)"
+# ---------- 8. go mod tidy ----------
+# Sau merge upstream, x/crypto da nam trong go.mod (v0.58.0) va go directive
+# la 1.26.0 — khong con pin version cu nua (truoc day pin v0.36.0 de khong
+# phai nang Go toolchain, da suy ton sau khi upstream nang Go 1.26).
+Step "go mod tidy (tm_core_service)"
 Push-Location (Join-Path $RepoDir "src_backend\tm_core_service")
-# x/crypto@latest yeu cau Go >= 1.26 — reset go directive + pin ban cu hon
-# de khong phai nang Go toolchain (repo dang chay Go 1.25).
-go mod edit -go=1.25.6
-go get golang.org/x/crypto@v0.36.0
+go mod tidy
 $depExit = $LASTEXITCODE
-if ($depExit -eq 0) {
-    go mod tidy
-    $depExit = $LASTEXITCODE
-}
 Pop-Location
-if ($depExit -ne 0) { Fail "go get/tidy x/crypto that bai (kiem tra mang / GOPROXY)" }
+if ($depExit -ne 0) { Fail "go mod tidy tm_core_service that bai (kiem tra mang / GOTOOLCHAIN — go.mod can Go 1.26)" }
 
-# tm_app dung tm_core_service qua replace → go.sum cua tm_app cung can entry x/crypto
 Step "go mod tidy (tm_app)"
 Push-Location (Join-Path $RepoDir "src_backend\tm_app")
 go mod tidy
 $tidyAppExit = $LASTEXITCODE
 Pop-Location
-if ($tidyAppExit -ne 0) { Fail "go mod tidy tm_app that bai (kiem tra mang / GOPROXY)" }
+if ($tidyAppExit -ne 0) { Fail "go mod tidy tm_app that bai (kiem tra mang / GOTOOLCHAIN)" }
+
+# ---------- 8b. Tai DuckDB CLI cho platform dich (embed vao daemon) ----------
+# go:embed pattern cli/duckdb-linux-amd64 bat buoc co file (gitignored) —
+# thieu la build loi "no matching files found". Pin v1.5.6 (ban cuoi 1.x,
+# baseline x86-64-v2) — ly do ISA xem scripts/fetch/fetch_duckdb_cli.sh.
+# Asset cua nhanh 1.x la gzip THUAN cua binary.
+$duckdbCli = Join-Path $RepoDir "src_backend\tm_core_service\internal\database\duckdb\cli\duckdb-linux-amd64"
+if (-not (Test-Path $duckdbCli)) {
+    Step "Tai DuckDB CLI v1.5.6 (linux-amd64) de embed"
+    $url = "https://github.com/duckdb/duckdb/releases/download/v1.5.6/duckdb_cli-linux-amd64.gz"
+    $gz = Join-Path $env:TEMP "duckdb_cli-linux-amd64.gz"
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $gz -ErrorAction Stop
+        Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
+        $inFs = [System.IO.File]::OpenRead($gz)
+        try {
+            $outFs = [System.IO.File]::Create($duckdbCli)
+            try {
+                $gzip = New-Object System.IO.Compression.GzipStream($inFs, [System.IO.Compression.CompressionMode]::Decompress)
+                $gzip.CopyTo($outFs)
+                $gzip.Dispose()
+            } finally { $outFs.Dispose() }
+        } finally { $inFs.Dispose() }
+    } catch {
+        Fail "Tai/giai nen DuckDB CLI linux-amd64 that bai: $_ (chay thu cong: ./scripts/fetch/fetch_duckdb_cli.sh)"
+    }
+    Remove-Item $gz -Force -ErrorAction SilentlyContinue
+}
 
 # ---------- 9. Cross-compile linux/amd64 ----------
 Step "Cross-compile Go daemon cho amd64 (pure Go, khong CGO)"
