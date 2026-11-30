@@ -210,11 +210,11 @@ export const TMCacheConfig = {
     ExpireTime: 0,
     Note: "lịch sử auto-save mind map",
   },
-  PostgreSQLTemplateConfigLayout: {
-    KeyFormat: "PostgreSQLTemplateConfigLayout",
+  CodeTemplateConfigLayout: {
+    KeyFormat: "CodeTemplateConfigLayout",
     CacheLevel: tmEnum.cacheType.local,
     ExpireTime: 0,
-    Note: "cache cấu hình layout tool PostgreSQL Template",
+    Note: "cache cấu hình layout chung cho các tool code template",
   },
   
   BlankTextConfigLayout: {
@@ -222,6 +222,12 @@ export const TMCacheConfig = {
     CacheLevel: tmEnum.cacheType.local,
     ExpireTime: 0,
     Note: "cache cấu hình layout tool blank text",
+  },
+  BlankTextMarkdownConfigLayout: {
+    KeyFormat: "BlankTextMarkdownConfigLayout",
+    CacheLevel: tmEnum.cacheType.local,
+    ExpireTime: 0,
+    Note: "cache cấu hình layout tool blank text markdown",
   },
   PostgreSQLQueryConfigLayout: {
     KeyFormat: "PostgreSQLQueryConfigLayout",
@@ -301,6 +307,12 @@ export const TMCacheConfig = {
     ExpireTime: 0,
     Note: "lịch sử tool blank text",
   },
+  BlankTextMarkdownHistory: {
+    KeyFormat: "BlankTextMarkdownHistory",
+    CacheLevel: tmEnum.cacheType.indexedDB,
+    ExpireTime: 0,
+    Note: "lịch sử tool blank text markdown",
+  },
   JSONToOneLineStringHistory: {
     KeyFormat: "JSONToOneLineStringHistory",
     CacheLevel: tmEnum.cacheType.indexedDB,
@@ -360,5 +372,35 @@ export const TMCacheConfig = {
     CacheLevel: tmEnum.cacheType.local,
     ExpireTime: 0,
     Note: "cache cấu hình layout tool giải mã Cimbar",
+  },
+  DuckDBQueryConfigLayout: {
+    KeyFormat: "DuckDBQueryConfigLayout",
+    CacheLevel: tmEnum.cacheType.local,
+    ExpireTime: 0,
+    Note: "cache cấu hình layout tool DuckDB Query",
+  },
+  DuckDBQuerySavedQuery: {
+    KeyFormat: "DuckDBQuerySavedQuery",
+    CacheLevel: tmEnum.cacheType.indexedDB,
+    ExpireTime: 0,
+    Note: "danh sách SQL query đã lưu của DuckDB",
+  },
+  DuckDBSessionId: {
+    KeyFormat: "DuckDBSessionId",
+    CacheLevel: tmEnum.cacheType.local,
+    ExpireTime: 0,
+    Note: "session id DuckDB in-memory hiện tại",
+  },
+  DuckDBQueryHistory: {
+    KeyFormat: "DuckDBQueryHistory_{id}",
+    CacheLevel: tmEnum.cacheType.indexedDB,
+    ExpireTime: 0,
+    Note: "cache intellisense DuckDB theo session id",
+  },
+  DuckDBBuiltinIntellisense: {
+    KeyFormat: "DuckDBBuiltinIntellisense",
+    CacheLevel: tmEnum.cacheType.indexedDB,
+    ExpireTime: 0,
+    Note: "cache gợi ý built-in DuckDB, dùng chung cho mọi session",
   },
 };

@@ -128,7 +128,8 @@ class TMEnum {
     Setting: 0,
     History: 1,
   };
-  PostgreSQLTemplateSidebarOption = {
+  // Dùng chung cho mọi tool code template.
+  CodeTemplateSidebarOption = {
     Template: 0,
     Setting: 1,
   };
@@ -236,6 +237,12 @@ class TMEnum {
     Help: 0,
     Setting: 1,
     Connection: 2,
+    SQLSave: 3,
+  };
+  DuckDBQuerySidebarOption = {
+    Help: 0,
+    Setting: 1,
+    Files: 2,
     SQLSave: 3,
   };
   PostreSQLConnectionImportType = {

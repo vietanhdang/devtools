@@ -1,7 +1,7 @@
 <template>
   <div
     class="tm-textarea"
-    :class="{ 'flex-col': isLabelTop, 'tm-textarea-read-only': readOnly }"
+    :class="{ 'flex-col': isLabelTop, 'tm-textarea-read-only': effectiveReadOnly }"
     :style="styleComputed"
   >
     <div
@@ -34,6 +34,27 @@
               {{ label.capitalize ? label.capitalize() : label }}
             </span>
             <slot name="footer-main" />
+            <span
+              class="tm-monaco-footer__wrap-wrap"
+              v-tooltip="$t('i18nCommon.TMTextEditor.wrapTooltip')"
+            >
+              <TMCheckbox
+                v-model="wrapText"
+                :label="$t('i18nCommon.wrapText')"
+                :no-margin="true"
+              />
+            </span>
+            <span
+              v-if="languageFeature?.footerControls"
+              class="tm-monaco-footer__language-controls"
+            >
+              <!-- Footer riêng của ngôn ngữ được inject từ registry -->
+              <component
+                :is="languageFeature.footerControls"
+                :preview-active="isPreviewing"
+                @update:preview-active="setPreviewActive"
+              />
+            </span>
           </span>
           <span class="tm-monaco-footer__group">
             <span class="tm-monaco-footer__language">{{ language }}</span>
@@ -50,7 +71,7 @@
         v-if="!enableHighlight"
         :placeholder="placeHolder || $t('i18nCommon.typeInput')"
         :value="modelValue"
-        :disabled="readOnly"
+        :disabled="effectiveReadOnly"
         :style="borderRadiusStyle"
         @input="changeInputValue"
         @scroll="handleScroll"
@@ -73,11 +94,10 @@
 <script>
 import TMStylePremitiveMixin from "@/mixins/TMStylePremitiveMixin.js";
 import * as monaco from "monaco-editor";
-import {
-  registerAllMonacoThemes,
-  getMonacoSyntaxRules,
-} from "@/monarch/TMMonacoTheme.js";
+import { registerAllMonacoThemes } from "@/monarch/TMMonacoTheme.js";
 import { getMonacoActionsByLanguage } from "@/monarch/TMMonacoActionConfig.js";
+import { resolveLanguageFeature } from "@/monarch/TMLanguageFeatureRegistry.js";
+import { TM_DEFAULT_MONACO_LANGUAGE } from "@/monarch/TMMonacoConstants.js";
 import _ from "@/common/TMCommonFunction.js";
 import eventBus from "@/common/event/TMEventBus.js";
 import { TMEnumEventBus } from "@/common/event/TMEnumEventBus.js";
@@ -91,6 +111,12 @@ export default {
     // monacoeditor và v-model hoạt động song song với nhau
     this.debounceUpdateEditorVal = _.debounce(this.updateEditorVal, 100);
     this.debounceUpdateValToEditor = _.debounce(this.updateValToEditor, 100);
+    // Đọc tùy chọn wrap text mặc định từ user setting
+    this.$tmUtility.getUserSettings().then(settings => {
+      if (settings && settings.wrapText !== undefined) {
+        this.wrapText = settings.wrapText;
+      }
+    });
   },
   mounted() {
     this.updateHighlight();
@@ -133,6 +159,19 @@ export default {
     },
     inputId() {
       return `tm-text-area-${this.$.uid}`;
+    },
+    /**
+     * Feature của ngôn ngữ hiện tại do registry cung cấp.
+     * TMTextEditor không hardcode bất kỳ language id nào.
+     */
+    languageFeature() {
+      return resolveLanguageFeature(this.language);
+    },
+    /**
+     * ReadOnly thực tế: khi đang xem trước thì luôn là readonly.
+     */
+    effectiveReadOnly() {
+      return this.isPreviewing ? true : this.readOnly;
     },
   },
   props: {
@@ -180,17 +219,13 @@ export default {
       type: Boolean,
       default: false,
     },
-    wrapText: {
-      type: Boolean,
-      default: true,
-    },
     enableHighlight: {
       type: Boolean,
       default: false,
     },
     language: {
       type: String,
-      default: "javascript",
+      default: TM_DEFAULT_MONACO_LANGUAGE,
     },
     monacoOptions: {
       type: Object,
@@ -203,6 +238,11 @@ export default {
       monacoThemeName: null,
       footerCursorText: "Ln 1, Col 1",
       monacoActionDisposables: [],
+      isPreviewing: false,
+      previewOriginalValue: null,
+      previewOriginalReadOnly: false,
+      isProgrammaticChange: false,
+      wrapText: true,
     };
   },
   watch: {
@@ -221,6 +261,10 @@ export default {
     },
     language(value, oldVal) {
       if (this.editor && value && oldVal && value != oldVal) {
+        // Đổi ngôn ngữ khi đang xem trước: thoát preview trước để trả lại nội dung gốc
+        if (this.isPreviewing) {
+          this.exitPreview();
+        }
         monaco.editor.setModelLanguage(this.editorModel, value);
         // language đổi dynamic: gỡ action cũ và đăng ký lại action theo language mới
         this.applyMonacoActions();
@@ -261,18 +305,6 @@ export default {
     },
 
     /**
-     * Lấy ra rule theme custom theo 1 số loại ngôn ngữ
-     */
-    getRuleThemeMonacoEditorByLanguage() {
-      let me = this;
-      let rules = [];
-      if (me.language === "pgsql" && me.monacoThemeName) {
-        rules = getMonacoSyntaxRules(me.monacoThemeName);
-      }
-      return rules;
-    },
-
-    /**
      * Bật chế độ highlight synctax (chuyển sang sử dụng monaco editor)
      * Thì sẽ gọi 1 số api của thư viện để update syntax, theme, ...
      */
@@ -300,7 +332,7 @@ export default {
           fontSize: 16,
           fontFamily:
             'ui-monospace, "Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-          readOnly: me.readOnly,
+          readOnly: me.effectiveReadOnly,
           automaticLayout: true,
           "semanticHighlighting.enabled": true,
           fixedOverflowWidgets: true,
@@ -330,7 +362,12 @@ export default {
 
         // Lắng nghe sự kiện thay đổi nội dung để notify cha biết khi đang gõ
         // (chỉ emit event change, không ghi ngược lại v-model để tránh làm nhảy con trỏ)
+        // Khi thay đổi nội dung bằng code (preview/in đẹp) thì không emit để tránh
+        // Lan truyền sự kiện Monaco vào lưu history (gây DataCloneError IndexedDB).
         me.editor.onDidChangeModelContent(function () {
+          if (me.isProgrammaticChange) {
+            return;
+          }
           me.$emit("change", me.editor.getValue());
         });
 
@@ -343,11 +380,20 @@ export default {
       }
     },
     updateEditorVal() {
-      if (this.editor) {
-        const newVal = this.modelValue ? this.modelValue : "";
-        if (this.editor.getValue() !== newVal) {
-          this.editor.setValue(newVal);
+      if (!this.editor) {
+        return;
+      }
+      const newVal = this.modelValue ? this.modelValue : "";
+      if (this.isPreviewing) {
+        // modelValue không đổi (preview không emit) -> giữ nguyên bản xem trước.
+        // Nếu bên ngoài thay đổi dữ liệu thật -> thoát preview để hiển thị dữ liệu mới.
+        if ((this.previewOriginalValue ?? "") === newVal) {
+          return;
         }
+        this.exitPreview({ restore: false });
+      }
+      if (this.editor.getValue() !== newVal) {
+        this.setEditorValue(newVal);
       }
     },
     updateValToEditor() {
@@ -356,6 +402,10 @@ export default {
 
     updateValueFromEditor(fromEditor = false) {
       let me = this;
+      // Đang xem trước: nội dung trong editor là bản preview, không ghi vào v-model
+      if (me.isPreviewing) {
+        return;
+      }
       if (me.editor) {
         let editorVal = me.editor.getValue();
         me.$emit("update:modelValue", editorVal);
@@ -365,6 +415,166 @@ export default {
       if (position) {
         this.footerCursorText = `Ln ${position.lineNumber}, Col ${position.column}`;
       }
+    },
+
+    /**
+     * Lấy nội dung "gốc" của editor (bỏ qua nội dung preview đang hiển thị).
+     * Dùng cho các action cần thao tác trên dữ liệu thật của người dùng.
+     */
+    getSourceValue() {
+      if (this.isPreviewing) {
+        return this.previewOriginalValue ?? "";
+      }
+      if (this.editor) {
+        return this.editor.getValue();
+      }
+      return this.modelValue ?? "";
+    },
+
+    /**
+     * Ghi nội dung vào editor bằng code.
+     * Cờ isProgrammaticChange chặn emit "change" để không đẩy dữ liệu
+     * preview/in đẹp vào lịch sử của tool.
+     */
+    setEditorValue(text) {
+      if (!this.editor) {
+        return;
+      }
+      this.isProgrammaticChange = true;
+      try {
+        this.editor.setValue(text);
+      } finally {
+        this.isProgrammaticChange = false;
+      }
+    },
+
+    /**
+     * Bật/tắt chế độ xem trước theo trạng thái checkbox ở footer.
+     * Hàm biến đổi nội dung lấy từ language feature nên component này
+     * không biết gì về JSON hay bất kỳ ngôn ngữ cụ thể nào.
+     * @param {boolean} active
+     */
+    setPreviewActive(active) {
+      if (active) {
+        this.enterPreview();
+      } else {
+        this.exitPreview();
+      }
+    },
+
+    /**
+     * Đảo trạng thái xem trước (dùng cho phím tắt hoặc action khác nếu cần).
+     */
+    togglePreview() {
+      this.setPreviewActive(!this.isPreviewing);
+    },
+
+    /**
+     * Bật xem trước: hiển thị nội dung đã biến đổi ở chế độ chỉ-đọc,
+     * giữ nguyên dữ liệu gốc để khôi phục khi tắt.
+     */
+    enterPreview() {
+      const previewTransform = this.languageFeature?.preview?.transform;
+      if (!this.editor || typeof previewTransform !== "function") {
+        return;
+      }
+
+      const source = this.editor.getValue();
+      // Nội dung rỗng thì không có gì để xem trước
+      if (!source || !source.trim()) {
+        return;
+      }
+      let previewText;
+      try {
+        previewText = previewTransform(source);
+      } catch (error) {
+        this.notifyError(error);
+        return;
+      }
+
+      this.previewOriginalValue = source;
+      this.previewOriginalReadOnly = this.readOnly;
+      this.isPreviewing = true;
+      this.setEditorValue(previewText);
+      this.editor.updateOptions({ readOnly: true });
+    },
+
+    /**
+     * Tắt xem trước: khôi phục nội dung gốc và trạng thái readonly ban đầu.
+     * Không emit update:modelValue vì dữ liệu gốc không thay đổi.
+     * @param {Object} options - { restore: boolean }
+     */
+    exitPreview({ restore = true } = {}) {
+      if (!this.isPreviewing) {
+        return;
+      }
+      const originalValue = this.previewOriginalValue;
+      const originalReadOnly = this.previewOriginalReadOnly;
+
+      this.isPreviewing = false;
+      this.previewOriginalValue = null;
+      this.previewOriginalReadOnly = false;
+
+      if (this.editor) {
+        if (restore && originalValue !== null && originalValue !== undefined) {
+          this.setEditorValue(originalValue);
+        }
+        this.editor.updateOptions({ readOnly: originalReadOnly });
+      }
+    },
+
+    /**
+     * Ghi đè toàn bộ nội dung editor rồi emit v-model.
+     * Giữ undo stack bằng executeEdits (setValue sẽ reset undo).
+     * Tự động thoát preview trước khi ghi để action luôn chạy trên dữ liệu gốc.
+     */
+    applyEditorText(text) {
+      if (typeof text !== "string") {
+        return;
+      }
+      this.exitPreview();
+
+      if (this.editor) {
+        const model = this.editor.getModel();
+        if (model) {
+          this.editor.pushUndoStop();
+          this.editor.executeEdits("tm-editor-apply-text", [
+            {
+              range: model.getFullModelRange(),
+              text,
+              forceMoveMarkers: true,
+            },
+          ]);
+          this.editor.pushUndoStop();
+        } else {
+          this.setEditorValue(text);
+        }
+      }
+      this.$emit("update:modelValue", text);
+      this.notifySuccess();
+    },
+
+    notifySuccess() {
+      this.$tmToast?.success(this.$t("i18nCommon.toastMessage.success"));
+    },
+
+    notifyError() {
+      this.$tmToast?.error(this.$t("i18nCommon.toastMessage.error"));
+    },
+
+    /**
+     * API cho language feature thao tác với editor mà không cần biết
+     * component này được implement như thế nào.
+     */
+    createEditorApi() {
+      return {
+        getSourceValue: () => this.getSourceValue(),
+        applyText: (text) => this.applyEditorText(text),
+        exitPreview: () => this.exitPreview(),
+        isPreviewing: () => this.isPreviewing,
+        notifySuccess: () => this.notifySuccess(),
+        notifyError: () => this.notifyError(),
+      };
     },
 
     /**
@@ -392,13 +602,10 @@ export default {
       if (!me.editor) return;
 
       const actions = getMonacoActionsByLanguage(me.language, {
-        onSuccess: (sortedText) => {
-          me.$emit("update:modelValue", sortedText);
-          me.$tmToast?.success(me.$t("i18nCommon.toastMessage.success"));
-        },
-        onError: () => {
-          me.$tmToast?.error(me.$t("i18nCommon.toastMessage.error"));
-        },
+        t: (key) => me.$t(key),
+        editorApi: me.createEditorApi(),
+        onSuccess: (text) => me.applyEditorText(text),
+        onError: () => me.notifyError(),
       });
       me.monacoActionDisposables = actions.map((action) => {
         const descriptor = { ...action, label: me.$t(action.labelKey) };
@@ -422,7 +629,12 @@ export default {
           } catch (_) {}
           me._footerWidget = null;
         }
-        me.updateValueFromEditor();
+        if (me.isPreviewing) {
+          // Đang preview thì không được emit nội dung preview vào v-model
+          me.exitPreview();
+        } else {
+          me.updateValueFromEditor();
+        }
         me.editor.dispose();
       }
       // Gỡ editor mount el
@@ -431,6 +643,9 @@ export default {
       }
       me.editor = null;
       me.editorModel = null;
+      me.isPreviewing = false;
+      me.previewOriginalValue = null;
+      me.previewOriginalReadOnly = false;
     },
   },
 };
@@ -570,6 +785,22 @@ export default {
 
     .tm-monaco-footer__cursor {
       opacity: 0.9;
+    }
+
+    // Wrapper cho footer controls do language feature inject vào
+    .tm-monaco-footer__language-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--padding);
+      cursor: default;
+    }
+
+    // Tooltip wrapper cho nút wrap text (xuống dòng)
+    .tm-monaco-footer__wrap-wrap {
+      display: inline-flex;
+      align-items: center;
+      cursor: default;
+      margin-right: var(--padding);
     }
   }
 

@@ -122,6 +122,18 @@
         </div>
         <div class="setting-row">
           <div class="setting-label">
+            {{ $t("i18nUserSettings.settings.wrapText") }}
+          </div>
+          <div class="setting-control">
+            <TMCheckbox
+              :variant="$tmEnum.checkboxType.switch"
+              v-model="currentUserSetting.wrapText"
+              :noMargin="true"
+            ></TMCheckbox>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
             {{ $t("i18nUserSettings.settings.sideBarMenuPosition") }}
           </div>
           <div class="setting-control">

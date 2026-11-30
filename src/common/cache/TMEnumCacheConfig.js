@@ -33,8 +33,7 @@ export const EnumCacheConfig = {
   RemoteDesktopConfigLayout: 40,
   JSONSortByKeyConfigLayout: 41,
   MindMapHistory: 43,
-  PostgreSQLTemplateConfigLayout: 44,
-  
+
   BlankTextConfigLayout: 48,
   PostgreSQLQueryConfigLayout: 49,
   PostgreSQLQueryHistory: 50,
@@ -64,4 +63,12 @@ export const EnumCacheConfig = {
   OneTimeAuthenData: 70,
   CimbarConfigLayout: 71,
   CimbarDecodeConfigLayout: 72,
+  DuckDBQueryConfigLayout: 73,
+  DuckDBQuerySavedQuery: 74,
+  DuckDBSessionId: 75,
+  DuckDBQueryHistory: 76,
+  DuckDBBuiltinIntellisense: 77,
+  CodeTemplateConfigLayout: 78,
+  BlankTextMarkdownConfigLayout: 79,
+  BlankTextMarkdownHistory: 80,
 };

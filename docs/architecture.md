@@ -152,9 +152,9 @@ Tool "craft" dùng chung component `src/views/tools/Craft/TMCraftApp.vue`: mỗi
 
 Nhờ query `?i=` riêng cho từng tab, mỗi tab có instance wasm riêng (wasm-bindgen chỉ khởi tạo một lần cho mỗi module). Rust `main()` tra canvas bằng `document.getElementById("photocraft_canvas")` — id cố định, **không truyền được từ JS** — nên `src/common/TMCraftCanvas.js` shim `getElementById` để trả đúng `<canvas>` của tab đó (xem mục "Vì sao phải là singleton" trong file). Nhờ vậy canvas nằm nguyên trong DOM của tab nên đổi tab không reload app.
 
-`index.html` do trunk sinh ra vẫn được giữ lại: nó là trang chạy độc lập để debug app wasm, và là nơi `patch_wasm_dist.py` ghi logic tự giải nén.
+`index.html` do trunk sinh ra vẫn được giữ lại: nó là trang chạy độc lập để debug app wasm, và là nơi `patch_wasm_dist.go` ghi logic tự giải nén.
 
-`vite.config.js` (viteStaticCopy) **quét động** mọi folder con trong `src_wasm/pkg/` rồi copy `pkg/<tên>/**/*` → `assets-wasm-<VERSION>/<tên>/`, **giữ nguyên cấu trúc thư mục con** — thêm wasm mới không phải sửa `vite.config.js`. Giữ cấu trúc là bắt buộc: wasm-bindgen sinh `snippets/<crate>-<hash>/inline0.js` và file glue import tương đối tới đó (`import … from './snippets/eframe-<hash>/inline0.js'`); nếu làm phẳng thì file không tồn tại trên server, Pages trả `index.html` (`text/html`) và app chết với `Failed to load module script` + `Failed to fetch dynamically imported module`. `scripts/deploy_cloudflare.sh` chạy `scripts/check_wasm_dist.py` để chặn đúng lỗi này trước khi deploy. Runtime nạp theo đường dẫn tuyệt đối `assets-wasm-<version>/…` (DEV cũng được serve bởi plugin static-copy middleware). Alias `@wasm` → `src_wasm` (dùng cho dotnet khi dev).
+`vite.config.js` (viteStaticCopy) **quét động** mọi folder con trong `src_wasm/pkg/` rồi copy `pkg/<tên>/**/*` → `assets-wasm-<VERSION>/<tên>/`, **giữ nguyên cấu trúc thư mục con** — thêm wasm mới không phải sửa `vite.config.js`. Giữ cấu trúc là bắt buộc: wasm-bindgen sinh `snippets/<crate>-<hash>/inline0.js` và file glue import tương đối tới đó (`import … from './snippets/eframe-<hash>/inline0.js'`); nếu làm phẳng thì file không tồn tại trên server, Pages trả `index.html` (`text/html`) và app chết với `Failed to load module script` + `Failed to fetch dynamically imported module`. `scripts/deploy_cloudflare.sh` chạy `scripts/utils/check_wasm_dist.go` để chặn đúng lỗi này trước khi deploy. Runtime nạp theo đường dẫn tuyệt đối `assets-wasm-<version>/…` (DEV cũng được serve bởi plugin static-copy middleware). Alias `@wasm` → `src_wasm` (dùng cho dotnet khi dev).
 
 `pkg/` là **thư mục output, gitignored** (~58 MB binary). Vì repo không chứa wasm, `vite.config.js` bỏ qua folder `pkg/<tên>` nào rỗng (chỉ cảnh báo) để `npm run build` vẫn xanh trên clone mới; khi build phát hành (`REQUIRE_WASM=1`) thì `pkg/` trống hoặc folder rỗng là fail ngay. Vì vậy Cloudflare Pages không tự build được → deploy thủ công qua `scripts/deploy_cloudflare.sh`.
 
@@ -204,12 +204,12 @@ kết nối máy đối tác giả lập → mã hoá/giải mã hai chiều, đ
 
 ```text
 VERSION=1.2.3 ./build_all.sh
- ├─ scripts/tm_version.sh        → version + ldflags
- ├─ scripts/build_wasm.sh        → (tùy chọn, đang comment) build IronRDP + .NET + 2 craft tool
- ├─ scripts/build_web_for_daemon.sh → npm install && npm run build
- │      └─ copy dist/ → src_backend/tm_core_service/internal/web/dist/  (go:embed)
- ├─ scripts/build_api.sh         → out/dev-tool-api-{mac-arm|linux|window}
- └─ scripts/build_daemon.sh      → out/dev-tool-{mac-arm|linux|window}-<VERSION> (nhúng frontend)
+  ├─ scripts/utils/tm_version.sh        → version + ldflags
+  ├─ scripts/build/build_wasm.sh        → (tùy chọn, đang comment) build IronRDP + .NET + 2 craft tool
+  ├─ scripts/build/build_web_for_daemon.sh → npm install && npm run build
+  │      └─ copy dist/ → src_backend/tm_core_service/internal/web/dist/  (go:embed)
+  ├─ scripts/build/build_api.sh         → out/dev-tool-api-{mac-arm|linux|window}
+  └─ scripts/build/build_daemon.sh      → out/dev-tool-{mac-arm|linux|window}-<VERSION> (nhúng frontend)
 ```
 
 VERSION: `VERSION` env > `package.json.version`; `vite.config.js` đặt `import.meta.env.PACKAGE_VERSION`; `tm_version.sh` tạo `-X tm_config.Version=…`. UI version và BE version luôn khớp, frontend tự so sánh qua health check (hiện cảnh báo "agent not found"/version lệch).
@@ -217,11 +217,11 @@ VERSION: `VERSION` env > `package.json.version`; `vite.config.js` đặt `import
 ### Deploy web (Cloudflare Pages, thủ công)
 
 ```text
-./scripts/deploy_cloudflare.sh [--build-wasm] [--preview]
- ├─ scripts/build_wasm.sh      → (tùy chọn) build lại wasm vào src_wasm/pkg/
- ├─ npm install
- ├─ REQUIRE_WASM=1 npm run build
- └─ npx wrangler pages deploy dist --project-name devtools   (wrangler.jsonc)
+./scripts/deploy/deploy_cloudflare.sh [--build-wasm] [--preview]
+  ├─ scripts/build/build_wasm.sh      → (tùy chọn) build lại wasm vào src_wasm/pkg/
+  ├─ npm install
+  ├─ REQUIRE_WASM=1 npm run build
+  └─ npx wrangler pages deploy dist --project-name devtools   (wrangler.jsonc)
 ```
 
 Pages project: `devtools`. **Không bật Git integration** — Pages chỉ checkout code sẽ không có `src_wasm/pkg/` nên bản deploy hỏng Remote Desktop / .NET Wrapper / 4 tool Craft.

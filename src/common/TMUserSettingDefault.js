@@ -23,6 +23,7 @@ export function getUserSettingDefault() {
     currentLanguage: "vi",
     agentURL: defaultAgentURL(),
     wrapTab: true,
+    wrapText: true,
     showSideBar: true,
     // danh sách công cụ hiển thị ở sidebar hay ở header
     sideBarMenuPosition: tmEnum.sideBarMenuPosition.Sidebar,

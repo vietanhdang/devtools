@@ -75,6 +75,11 @@ export const sidebarConfig = [
         meta: { titleKey: "i18nCommon.postgreSQLQuery.featureName" },
       },
       {
+        name: "TMDuckDBQuery",
+        component: () => import("@/views/tools/DuckDBQuery/TMDuckDBQuery.vue"),
+        meta: { titleKey: "i18nCommon.duckDBQuery.featureName" },
+      },
+      {
         name: "TMAppDataMiner",
         component: () => import("@/views/tools/TMAppDataMiner.vue"),
         meta: { titleKey: "i18nCommon.feature.AppDataMiner" },
@@ -157,9 +162,16 @@ export const sidebarConfig = [
     children: [
       {
         name: "TMBlankText",
-        component: () => import("@/views/tools/TMBlankText.vue"),
+        component: () => import("@/views/tools/blanktext/TMBlankText.vue"),
         meta: {
           titleKey: "i18nCommon.feature.blanktext",
+        },
+      },
+      {
+        name: "TMBlankTextMarkdown",
+        component: () => import("@/views/tools/blanktext/TMBlankTextMarkdown.vue"),
+        meta: {
+          titleKey: "i18nCommon.feature.markdownText",
         },
       },
       {
@@ -234,6 +246,12 @@ export const sidebarConfig = [
     groupTitleKey: "i18nCommon.group.SampleCode",
     children: [
       {
+        name: "duckdbtemplate",
+        component: () =>
+          import("@/views/tools/codeTemplateTools/TMCodeTemplateDuckDB.vue"),
+        meta: { titleKey: "i18nCommon.feature.DuckDBTemplate" },
+      },
+      {
         name: "postgresqltemplate",
         component: () =>
           import("@/views/tools/codeTemplateTools/TMCodeTemplatePostgreSQL.vue"),
@@ -268,6 +286,12 @@ export const sidebarConfig = [
         component: () =>
           import("@/views/tools/codeTemplateTools/TMCodeTemplateGit.vue"),
         meta: { titleKey: "i18nCommon.feature.GitTemplate" },
+      },
+      {
+        name: "scsstemplate",
+        component: () =>
+          import("@/views/tools/codeTemplateTools/TMCodeTemplateSCSS.vue"),
+        meta: { titleKey: "i18nCommon.feature.SCSSTemplate" },
       },
     ],
   },

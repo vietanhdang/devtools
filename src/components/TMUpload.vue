@@ -8,15 +8,16 @@
       :type="$tmEnum.buttonType.secondary"
       @click="triggerFileInput"
       :noMargin="true"
+      :isSmallButton="isSmallButton"
     />
-    <input
-      ref="fileInput"
-      type="file"
-      class="tm-upload-input"
-      :disabled="readOnly"
-      @change="handleFileSelect"
-      :multiple="multiple"
-    />
+      <input
+        ref="fileInput"
+        type="file"
+        class="tm-upload-input"
+        :disabled="readOnly"
+        @change="handleFileSelect"
+        :multiple="multiple"
+      />
   </div>
 
   <!-- Normal mode -->
@@ -27,7 +28,11 @@
       'max-width': maxWidth,
       ...borderRadiusStyle,
     }"
-    :class="{ 'tm-upload-read-only': readOnly, 'tm-upload-hide-border': hideBorder }"
+    :class="{
+      'tm-upload-read-only': readOnly,
+      'tm-upload-hide-border': hideBorder,
+      'tm-upload-small': isSmallButton,
+    }"
   >
     <label
       class="flex tm-upload-button"
@@ -37,13 +42,13 @@
       <span class="flex">
         {{ label ? label.capitalize() : $t("i18nCommon.uploadFile") }}
       </span>
-      <input
-        type="file"
-        class="tm-upload-input"
-        :disabled="readOnly"
-        @change="handleFileSelect"
-        :multiple="multiple"
-      />
+        <input
+          type="file"
+          class="tm-upload-input"
+          :disabled="readOnly"
+          @change="handleFileSelect"
+          :multiple="multiple"
+        />
     </label>
     <div class="flex tm-selected-group" v-if="isShowSelect">
       <span
@@ -103,6 +108,15 @@ export default {
      * trên nền trong suốt, để không lạc lõng với các control xung quanh.
      */
     hideBorder: {
+      type: Boolean,
+      default: false,
+    },
+    /**
+     * Thu nhỏ button (cả chế độ icon-only lẫn chế độ có nhãn): đồng bộ kích
+     * thước với các TMButton isSmallButton dùng trong toolbar. Mặc định false
+     * nên không ảnh hưởng các chỗ dùng cũ.
+     */
+    isSmallButton: {
       type: Boolean,
       default: false,
     },
@@ -201,6 +215,14 @@ export default {
   padding: calc(var(--padding-medium) - 1px);
   border-radius: var(--border-radius);
   background-color: var(--bg-layer-color);
+}
+/* Chế độ có nhãn thu nhỏ: khớp chiều cao 25px của TMButton isSmallButton. */
+.tm-upload-small {
+  height: var(--small-component-height);
+
+  .tm-upload-button {
+    padding: 0 var(--padding-medium);
+  }
 }
 .tm-upload-btn-read-only {
   cursor: unset;

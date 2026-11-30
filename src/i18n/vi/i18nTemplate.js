@@ -54,5 +54,19 @@ export default {
       explain_analyze: "Phân tích câu query",
       query_all_tables_with_column: "Tìm bảng chứa cột",
     },
+    DuckDBTemplate: {
+      copy_select_to_file: "Xuất SELECT ra file",
+      select_from_file: "Truy vấn từ file",
+      create_table: "Tạo bảng",
+      util_keywords: "Lệnh tiện ích",
+    },
+    scssTemplate: {
+      dashed_gradient_border: "Viền nét đứt gradient",
+      gradient_border: "Viền gradient",
+      gradient_button: "Button gradient",
+      search_template: "Tìm template",
+      no_template_found: "Không tìm thấy template",
+      template: "Template",
+    },
   },
 };
