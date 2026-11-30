@@ -1,0 +1,29 @@
+src/i18n/en/i18nCommon.js
+  s_4769f8c767e06e::t_f417496a6a23a8 961
+src/i18n/en/i18nHelp.js
+  s_4769f8c767e06e::t_c87c881410ecd8 567-568
+src/i18n/vi/i18nCommon.js
+  s_4769f8c767e06e::t_e23d843ef4cf99 956
+src/i18n/vi/i18nHelp.js
+  s_4769f8c767e06e::t_997337877f8380 559-560
+src/views/helps/TMRemoteDesktopUltraViewerHelp.vue
+  s_4769f8c767e06e::t_4cdcef83d264f4 53-55
+src/views/tools/TMRemoteDesktopUltraViewer.vue
+  s_4769f8c767e06e::t_b16b0e38fcdd39 94-103,383,402-405,740-741,812,850-875,878
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "77132a21dff294973d9982d277c1163449c1e8c2",
+  "prompts": {},
+  "sessions": {
+    "s_4769f8c767e06e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3610171b-ba8f-4e03-9287-7f9f88d95ee1",
+        "model": "unknown"
+      },
+      "human_author": "dvanh2 <dvanh2@rd.misa.com.vn>"
+    }
+  }
+}
