@@ -1,0 +1,21 @@
+scripts/build-devtools-pi.ps1
+  s_b8a93cff9a7087::t_ea8f7e9d707ede 349-353,355,358,365-392
+scripts/build-devtools-server.ps1
+  s_b8a93cff9a7087::t_9c5c739236ae3b 352-356,358,361,368-396
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "56430fab334e9d3ac0bffc1fde8c959f43dbf12f",
+  "prompts": {},
+  "sessions": {
+    "s_b8a93cff9a7087": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a813aceb-b6d2-4e1c-bb87-a1137b627716",
+        "model": "unknown"
+      },
+      "human_author": "dvanh2 <dvanh2@rd.misa.com.vn>"
+    }
+  }
+}
