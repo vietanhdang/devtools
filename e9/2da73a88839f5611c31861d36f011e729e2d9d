@@ -1,0 +1,275 @@
+.gitignore
+  s_b8a93cff9a7087::t_145543c6b799ad 567-580
+AGENTS.md
+  s_b8a93cff9a7087::t_622ceab3ec23c9 7,20,33-34,50-56,74,100-118,134-136,147,150-153,161,163,172,185-187
+README.md
+  s_b8a93cff9a7087::t_c3a8043ff3c4ee 26,32-35,37-41,111-112,118-119,122,125-126,131,146-147,151,174,176-178
+build_all.sh
+  s_b8a93cff9a7087::t_672c35eaa56177 5,8-34
+docs/architecture.md
+  s_b8a93cff9a7087::t_590f969fa02042 155,157,207-212,220-224
+docs/development.md
+  s_b8a93cff9a7087::t_465c425f95ff38 16-26,30,58-60,91,101-125,127,133,135,146-149,167-176,198
+package-lock.json
+  s_b8a93cff9a7087::t_cbddab827caedb 3,9,13,15,18,2910-2921
+package.json
+  s_b8a93cff9a7087::t_07763aa4bbfb3d 4,27,29,32
+scripts/build/build_api.sh
+  s_b8a93cff9a7087::t_801897c359eddb 11
+scripts/build/build_daemon.sh
+  s_b8a93cff9a7087::t_99221f8ea4d3c0 8,31-35,37-48,50-78
+scripts/build/build_wasm.sh
+  s_b8a93cff9a7087::t_9269f9b929a3ea 13-15
+scripts/build/build_web_for_daemon.sh
+  s_b8a93cff9a7087::t_27c9a3896c5f01 19,31-35
+scripts/deploy/deploy_cloudflare.sh
+  s_b8a93cff9a7087::t_c8be04f196aee2 11-13,19,22,58-59,66,87-91
+scripts/fetch/fetch_all.sh
+  s_b8a93cff9a7087::t_550ac60b3bcab7 1-185
+scripts/fetch/fetch_duckdb_cli.sh
+  s_b8a93cff9a7087::t_d1d5e78e2f6932 1-152
+scripts/fetch/fetch_duckdb_extensions.sh
+  s_b8a93cff9a7087::t_e9fece6c6e82ac 1-64
+scripts/fetch/fetch_wasm_sources.sh
+  s_b8a93cff9a7087::t_86f8ad93efab04 7,9,15
+scripts/utils/check_wasm_dist.go
+  s_b8a93cff9a7087::t_c49dba7b9cac86 1-209
+scripts/utils/check_wasm_imports.go
+  s_b8a93cff9a7087::t_a3895ca358d8e1 1-194
+scripts/utils/extract_go_embed.go
+  s_b8a93cff9a7087::t_d7880f5284d348 1-870
+scripts/utils/extract_wasm_from_binary.sh
+  s_b8a93cff9a7087::t_4ae2404865f013 1-93
+scripts/utils/git_pull_if_repo.sh
+  s_b8a93cff9a7087::t_54b685644a9182 14,17-29
+scripts/utils/patch_wasm_dist.go
+  s_b8a93cff9a7087::t_4d0e58ce73cbac 1-158
+scripts/utils/wasm_dist_common.sh
+  s_b8a93cff9a7087::t_0280016df9b39c 17,23,34,62-63,67,70
+src/common/TMEnum.js
+  s_b8a93cff9a7087::t_45c42cb3364bb0 131-132,242-247
+src/common/TMPreviewUtil.js
+  s_b8a93cff9a7087::t_43d01e65f3225f 1-29
+src/common/TMUserSettingDefault.js
+  s_b8a93cff9a7087::t_47d844b5123030 26
+src/common/api/request/AgentAPI/TMServerDuckDBAPI.js
+  s_b8a93cff9a7087::t_d80e165107d345 1-83
+src/common/cache/TMCacheConfig.js
+  s_b8a93cff9a7087::t_707432bb2a6b23 213-214,217,226-231,310-315,376-405
+src/common/cache/TMEnumCacheConfig.js
+  s_b8a93cff9a7087::t_a123cb8a9b632e 36,66-73
+src/common/markdown/TMMarkdownUtils.js
+  s_b8a93cff9a7087::t_2be76614ba4596 1-16
+src/common/markdown/TMMarkdownViewer.vue
+  s_b8a93cff9a7087::t_95fc572f2c7c90 1-104
+src/components/TMButton.vue
+  s_b8a93cff9a7087::t_f9b1e7fa74d862 102
+src/components/TMCheckbox.vue
+  s_b8a93cff9a7087::t_180cedb89f4119 158
+src/components/TMComboBox.vue
+  s_b8a93cff9a7087::t_4c671b24a0c3a9 4-8,121-128,285-296
+src/components/TMTextEditor.vue
+  s_b8a93cff9a7087::t_86f9c1677bcbaa 4,37-57,74,97,99-100,114-119,163-175,228,241-245,264-267,335,365-366,368-370,383-391,393-396,405-408,420-579,605-608,632-637,646-648,789-804
+src/components/TMUpload.vue
+  s_b8a93cff9a7087::t_0760cfb1486891 11,13-20,31-35,45-51,114-122,219-226
+src/i18n/en/i18nCommon.js
+  s_b8a93cff9a7087::t_f09571c174568e 147,160-162,214,249,256,857-863,870-877,1306-1380
+src/i18n/en/i18nHelp.js
+  s_b8a93cff9a7087::t_4a9940c50d5342 669-700
+src/i18n/en/i18nTemplate.js
+  s_b8a93cff9a7087::t_774ab2ae7f2e99 57-71
+src/i18n/en/i18nUserSettings.js
+  s_b8a93cff9a7087::t_ffc0bca9b25b46 18
+src/i18n/vi/i18nCommon.js
+  s_b8a93cff9a7087::t_bac056d93be7f3 148,161-163,215,250,257,854-859,866-873,1298-1372
+src/i18n/vi/i18nHelp.js
+  s_b8a93cff9a7087::t_b0f71a27f28e79 658-689
+src/i18n/vi/i18nTemplate.js
+  s_b8a93cff9a7087::t_6984dfd52f5fbd 57-70
+src/i18n/vi/i18nUserSettings.js
+  s_b8a93cff9a7087::t_a02f693509a33c 18
+src/monarch/TMLanguageFeatureRegistry.js
+  s_b8a93cff9a7087::t_efe1e6482b07e7 1-62
+src/monarch/TMMonacoActionConfig.js
+  s_b8a93cff9a7087::t_1b37f56fa8ca79 2-7,10,13,15,18-21,23-24
+src/monarch/TMMonacoConstants.js
+  s_b8a93cff9a7087::t_085407a4ab7aa3 1-19
+src/monarch/duckdb/duckdbFormatProvider.js
+  s_b8a93cff9a7087::t_0016cdb208a940 1-35
+src/monarch/duckdb/duckdbKeyword.js
+  s_b8a93cff9a7087::t_a0bb36915f9c83 1-597
+src/monarch/duckdb/duckdbLanguage.js
+  s_b8a93cff9a7087::t_d811190ba7f337 1-374
+src/monarch/json/TMJSONActions.js
+  s_b8a93cff9a7087::t_0897b214f8c5c8 1-64
+src/monarch/json/TMJSONFooterControls.vue
+  s_b8a93cff9a7087::t_6fd2641dea565b 1-56
+src/monarch/json/TMJSONUtils.js
+  s_b8a93cff9a7087::t_435084ab5f2f2f 1-101
+src/monarch/json/index.js
+  s_b8a93cff9a7087::t_eb397a12e410e7 1-24
+src/stores/TMToolConfigs.js
+  s_b8a93cff9a7087::t_3a8b1e8b15c30f 77-81,165,170-176,248-253,290-295
+src/styles/tm_main.scss
+  s_b8a93cff9a7087::t_0de12c36ac7783 16
+src/templates/duckdb/copy_select_to_file.sql
+  s_b8a93cff9a7087::t_606bd9aec8e916 1-25
+src/templates/duckdb/create_table.sql
+  s_b8a93cff9a7087::t_b17bd2de764ae2 1-28
+src/templates/duckdb/select_from_file.sql
+  s_b8a93cff9a7087::t_1fe80fbfd6a691 1-54
+src/templates/duckdb/templates.js
+  s_b8a93cff9a7087::t_fb2715e383d514 1-15
+src/templates/duckdb/util_keywords.sql
+  s_b8a93cff9a7087::t_96fcf03057c284 1-29
+src/templates/scss/dashed_gradient_border.scss
+  s_b8a93cff9a7087::t_38dcf3a7955ec2 1-27
+src/templates/scss/gradient_border.scss
+  s_b8a93cff9a7087::t_25294a08ef76b4 1-14
+src/templates/scss/gradient_button.scss
+  s_b8a93cff9a7087::t_853167d0c47c44 1-16
+src/templates/scss/previews/dashed_gradient_border.html
+  s_b8a93cff9a7087::t_5f00b5ef452a56 1
+src/templates/scss/previews/gradient_border.html
+  s_b8a93cff9a7087::t_682841e2c242cc 1
+src/templates/scss/previews/gradient_button.html
+  s_b8a93cff9a7087::t_4aba0165df1941 1
+src/templates/scss/templates.js
+  s_b8a93cff9a7087::t_edef60a4caa75b 1-44
+src/views/dialogs/TMQuickPreview.vue
+  s_b8a93cff9a7087::t_b579b49d701af2 9-20,22,24,38,42,52,85-86,97-103,125-143
+src/views/dialogs/postgresql/TMPostgreSQLInspect.vue
+  s_b8a93cff9a7087::t_b01da788f7c1b0 183
+src/views/helps/TMDuckDBQueryHelp.vue
+  s_b8a93cff9a7087::t_6bd7d3df80be3e 1-71
+src/views/misc/TMDynamicTabView.vue
+  s_b8a93cff9a7087::t_7ab384a675b62f 569-571,573-576
+src/views/misc/TMHeaderApp.vue
+  s_b8a93cff9a7087::t_55ebb3bb38985b 275-276,278,281-294,296-308,311-312,314
+src/views/misc/TMUserSettings.vue
+  s_b8a93cff9a7087::t_1054ba9ce11b30 123-134
+src/views/tools/APITesting/TMAPIResponse.vue
+  s_b8a93cff9a7087::t_0ec585c8ba7e95 15,44
+src/views/tools/APITesting/TMAPITesting.vue
+  s_b8a93cff9a7087::t_512b0b46f7b7a0 166,186
+src/views/tools/APITesting/TMAutomation.vue
+  s_b8a93cff9a7087::t_c0988bd8612a78 85,593
+src/views/tools/DuckDBQuery/TMDuckDBIntellisenseMixin.js
+  s_b8a93cff9a7087::t_23ec0c66ad8d26 1-905
+src/views/tools/DuckDBQuery/TMDuckDBQuery.vue
+  s_b8a93cff9a7087::t_312dcc1607b497 1-1742
+src/views/tools/PostgreSQLQuery/TMPostgreSQLIntellisenseMixin.js
+  s_b8a93cff9a7087::t_c4bdd2c4ac45f9 1230-1231
+src/views/tools/PostgreSQLQuery/TMPostgreSQLQuery.vue
+  s_b8a93cff9a7087::t_09d1eb2ccaa60f 31
+src/views/tools/TMAPIMocking.vue
+  s_b8a93cff9a7087::t_e0fb723af40d18 134,156,199,238
+src/views/tools/TMAppDataMiner.vue
+  s_b8a93cff9a7087::t_4c00789b79a729 32
+src/views/tools/TMExcelToJSON.vue
+  s_b8a93cff9a7087::t_69866f12662e17 21
+src/views/tools/TMJSONSortByKey.vue
+  s_b8a93cff9a7087::t_6953b4ed139eac 12,86
+src/views/tools/TMJSONToExcel.vue
+  s_b8a93cff9a7087::t_969a555ae6e9b1 11
+src/views/tools/TMJSONToModel.vue
+  s_b8a93cff9a7087::t_fb1c5701767bbf 15,25
+src/views/tools/TMJSONToOneLineString.vue
+  s_b8a93cff9a7087::t_bfe6ef87205301 15,25
+src/views/tools/TMJSONToPostgreSQL.vue
+  s_b8a93cff9a7087::t_c6c60b611a1703 16,36
+src/views/tools/blanktext/TMBlankText.vue
+  s_b8a93cff9a7087::t_22402d4c3d1022 4,6,11,14-19,22,24-26,30,32-34,36-47,66,82,86,89,127-133,150,154
+src/views/tools/blanktext/TMBlankTextMarkdown.vue
+  s_b8a93cff9a7087::t_f2c9c9bd9c3e92 1-241
+src/views/tools/blanktext/TMBlankTextMarkdownPreview.vue
+  s_b8a93cff9a7087::t_a3fc29b8035a2a 1-22
+src/views/tools/blanktext/TMBlankTextShared.js
+  s_b8a93cff9a7087::t_08e58b3a240cbf 1-167
+src/views/tools/codeTemplateTools/TMCodeTemplateAutomation.vue
+  s_b8a93cff9a7087::t_69633d5498fd2e 5
+src/views/tools/codeTemplateTools/TMCodeTemplateCSharp.vue
+  s_b8a93cff9a7087::t_052bbe19245a26 5
+src/views/tools/codeTemplateTools/TMCodeTemplateDuckDB.vue
+  s_b8a93cff9a7087::t_5f8792d5cfda0a 1-31
+src/views/tools/codeTemplateTools/TMCodeTemplateGit.vue
+  s_b8a93cff9a7087::t_04b677b60aac33 5
+src/views/tools/codeTemplateTools/TMCodeTemplateJavascript.vue
+  s_b8a93cff9a7087::t_0968cddad1f764 5
+src/views/tools/codeTemplateTools/TMCodeTemplatePostgreSQL.vue
+  s_b8a93cff9a7087::t_917c88e110997c 5
+src/views/tools/codeTemplateTools/TMCodeTemplatePowerShell.vue
+  s_b8a93cff9a7087::t_3cad1c1822143a 5
+src/views/tools/codeTemplateTools/TMCodeTemplateSCSS.vue
+  s_b8a93cff9a7087::t_f1653fdfb18e1e 1-38
+src/views/tools/codeTemplateTools/TMCodeTemplateSCSSPreview.vue
+  s_b8a93cff9a7087::t_d2d118d436ae1f 1-57
+src/views/tools/codeTemplateTools/TMCodeTemplateTool.vue
+  s_b8a93cff9a7087::t_6da56b8ba5cf1c 3-37,60,67,88,97,102-103,108-109,135-142,152-153,157,163-182,205-207,232-235,239-240,248,251-253,268-276
+src_backend/tm_app/go.mod
+  s_b8a93cff9a7087::t_8b6048c9a67aca 3,32,35-36,38,40-47
+src_backend/tm_app/go.sum
+  s_b8a93cff9a7087::t_f20f9fc9005156 14-15,42-43,47-48,51-54,63-64,67-86,88-93
+src_backend/tm_core_service/external/api_app/tm_api_builder.go
+  s_b8a93cff9a7087::t_8ad984ff5c5a7f 64
+src_backend/tm_core_service/go.mod
+  s_b8a93cff9a7087::t_573ffbea02a8f6 3,9,12-14,25,34,38-39
+src_backend/tm_core_service/go.sum
+  s_b8a93cff9a7087::t_490520ad0d7f83 14-15,45-46,59-66,68-73
+src_backend/tm_core_service/internal/database/duckdb/dl_duckdb_session.go
+  s_b8a93cff9a7087::t_f2584cd7711080 1-1091
+src_backend/tm_core_service/internal/database/duckdb/dl_duckdb_session_test.go
+  s_b8a93cff9a7087::t_0988b0b4ec453f 1-218
+src_backend/tm_core_service/internal/database/duckdb/dl_duckdb_spreadsheet.go
+  s_b8a93cff9a7087::t_3649b76bb18156 1-548
+src_backend/tm_core_service/internal/database/duckdb/dl_duckdb_spreadsheet_test.go
+  s_b8a93cff9a7087::t_ff82b897e61fb4 1-225
+src_backend/tm_core_service/internal/database/duckdb/embed_cli_darwin_arm64.go
+  s_b8a93cff9a7087::t_d777f77cc67925 1-8
+src_backend/tm_core_service/internal/database/duckdb/embed_cli_linux_amd64.go
+  s_b8a93cff9a7087::t_7840b1018ab6cc 1-8
+src_backend/tm_core_service/internal/database/duckdb/embed_cli_linux_arm64.go
+  s_b8a93cff9a7087::t_777325dcb7deb6 1-8
+src_backend/tm_core_service/internal/database/duckdb/embed_cli_windows_amd64.go
+  s_b8a93cff9a7087::t_0a06a03d521574 1-8
+src_backend/tm_core_service/internal/database/duckdb/extensions/.gitkeep
+  s_b8a93cff9a7087::t_38d874f8862874 1-3
+src_backend/tm_core_service/internal/database/migrations/0004_duckdb_session.sql
+  s_b8a93cff9a7087::t_42e21759355dac 1-23
+src_backend/tm_core_service/internal/model/tm_duckdb_session.go
+  s_b8a93cff9a7087::t_f024e1951ece75 1-49
+src_backend/tm_core_service/internal/router/rt_duckdb.go
+  s_b8a93cff9a7087::t_166d33c00c4e30 1-29
+src_backend/tm_core_service/internal/service/duckdb/bl_duckdb_query.go
+  s_b8a93cff9a7087::t_eb811ba8463c2f 1-72
+src_backend/tm_core_service/internal/service/duckdb/bl_duckdb_upload.go
+  s_b8a93cff9a7087::t_e6f258dd3d61b4 1-2,4-12,14-19,21-251
+src_wasm/README.md
+  s_b8a93cff9a7087::t_2b60b91db13264 20,22,25,31-32,34
+src_wasm/cimbar/README.md
+  s_b8a93cff9a7087::t_2b2fc088470e97 62
+src_wasm/cimbar/build.sh
+  s_b8a93cff9a7087::t_798fbb91625828 109-112
+src_wasm/iron_rdp/build.sh
+  s_b8a93cff9a7087::t_6f98bd2ada13b7 11-29,38
+src_wasm/photocraft/README.md
+  s_b8a93cff9a7087::t_433215400bdeca 22,49-50,58,69
+src_wasm/photocraft/build.sh
+  s_b8a93cff9a7087::t_66b161827bc24d 16-34,45,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "e92da73a88839f5611c31861d36f011e729e2d9d",
+  "prompts": {},
+  "sessions": {
+    "s_b8a93cff9a7087": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a813aceb-b6d2-4e1c-bb87-a1137b627716",
+        "model": "unknown"
+      },
+      "human_author": "dvanh2 <dvanh2@rd.misa.com.vn>"
+    }
+  }
+}
