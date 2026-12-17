@@ -101,6 +101,24 @@ const wasmCopyTargets = wasmFolders
   }));
 
 export default defineConfig({
+  server: {
+    proxy: {
+      // Dev server không có daemon phục vụ trang, nhưng agentURL mặc định là
+      // origin + "/api" (TMUserSettingDefault) như khi daemon/reverse proxy
+      // phục vụ bản production → dev server phải tự chuyển tiếp "/api" sang
+      // daemon, kể cả WebSocket (/rdp/ws, /ultraviewer/ws) — nếu không mọi
+      // tool cần agent chết trong dev với lỗi "Could not reach the local
+      // agent". `rewrite` chỉ áp dụng cho HTTP; WebSocket đi nguyên đường
+      // dẫn "/api/..." → daemon đăng ký sẵn route alias "/api/*" để bắt
+      // (rt_ultraviewer.go, rt_rdp.go).
+      "/api": {
+        target: "http://localhost:7777",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ""),
+        ws: true,
+      },
+    },
+  },
   plugins: [
     vue(),
     viteStaticCopy({
