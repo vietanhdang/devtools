@@ -57,10 +57,10 @@ func TestIsIllegalInstruction_Nil(t *testing.T) {
 
 // TestProbeDuckDBCLI_OK kiểm tra probe trả nil khi binary chạy được.
 func TestProbeDuckDBCLI_OK(t *testing.T) {
-	if _, err := getEmbeddedDuckDBCLI(); err != nil {
-		t.Skipf("không có DuckDB CLI embedded để test: %v", err)
+	if _, err := findDuckDBCLI(); err != nil {
+		t.Skipf("không có DuckDB CLI trên máy để test: %v", err)
 	}
-	cliPath, err := getEmbeddedDuckDBCLI()
+	cliPath, err := findDuckDBCLI()
 	if err != nil {
 		t.Fatalf("lấy CLI embedded thất bại: %v", err)
 	}
@@ -88,8 +88,8 @@ func TestProbeDuckDBCLI_NotExecutable(t *testing.T) {
 // TestLoadFile_CSVEndToEnd kiểm tra nạp file CSV thật và query được.
 // Đây là smoke test cho luồng "Lỗi nạp file vào DuckDB" mà user gặp phải.
 func TestLoadFile_CSVEndToEnd(t *testing.T) {
-	if _, err := getEmbeddedDuckDBCLI(); err != nil {
-		t.Skipf("không có DuckDB CLI embedded để test: %v", err)
+	if _, err := findDuckDBCLI(); err != nil {
+		t.Skipf("không có DuckDB CLI trên máy để test: %v", err)
 	}
 
 	tmp := filepath.Join(t.TempDir(), "data.csv")
@@ -164,8 +164,8 @@ func TestCollectResultSets_IgnoresNonResultStatements(t *testing.T) {
 }
 
 func TestExecuteQuery_MultiStatement(t *testing.T) {
-	if _, err := getEmbeddedDuckDBCLI(); err != nil {
-		t.Skipf("không có DuckDB CLI embedded để test: %v", err)
+	if _, err := findDuckDBCLI(); err != nil {
+		t.Skipf("không có DuckDB CLI trên máy để test: %v", err)
 	}
 
 	sessionID := "test-session-multi"
@@ -190,8 +190,8 @@ func TestExecuteQuery_MultiStatement(t *testing.T) {
 }
 
 func TestExecuteQuery_BackendLimit(t *testing.T) {
-	if _, err := getEmbeddedDuckDBCLI(); err != nil {
-		t.Skipf("không có DuckDB CLI embedded để test: %v", err)
+	if _, err := findDuckDBCLI(); err != nil {
+		t.Skipf("không có DuckDB CLI trên máy để test: %v", err)
 	}
 
 	sessionID := "test-session-limit"

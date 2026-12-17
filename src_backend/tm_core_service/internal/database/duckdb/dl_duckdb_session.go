@@ -10,8 +10,9 @@
 // → convert từng sheet sang CSV tạm → nạp thành view.
 // KHÔNG cần INSTALL/tải extension từ internet.
 //
-// DuckDB CLI binary được nhúng vào Go binary qua //go:embed (folder cli/),
-// tải trước bởi scripts/fetch_duckdb_cli.sh. Không commit binary (xem .gitignore).
+// DuckDB CLI KHÔNG được nhúng vào binary (nhúng làm binary phình ~35–59 MB).
+// Tìm lúc chạy qua biến môi trường TM_DUCKDB_CLI hoặc binary `duckdb` trong PATH;
+// tải CLI v1.5.6 bằng scripts/fetch/fetch_duckdb_cli.sh nếu muốn cài tay.
 //
 // File/table lifecycle:
 //   - Upload file → lưu tạm vào OS temp dir → CREATE VIEW table AS SELECT * FROM read_...()
@@ -102,47 +103,49 @@ func isIllegalInstruction(err error) bool {
 	return ws.ExitStatus() == 3221225501
 }
 
-// embeddedCLICache lưu đường dẫn binary duckdb đã ghi ra temp từ embeddedCLIBinary.
+// duckdbCLILocation lưu đường dẫn DuckDB CLI đã tìm thấy (tra cứu 1 lần).
+//
+// CLI KHÔNG được nhúng vào daemon nữa (nhúng làm binary phình ~35–59 MB mỗi
+// platform). Thay vào đó tra cứu lúc chạy:
+//  1. biến môi trường TM_DUCKDB_CLI trỏ thẳng vào binary
+//  2. binary `duckdb` trong PATH
+// Không tìm thấy → lỗi rõ ràng, mọi tool DuckDB trả thông điệp hướng dẫn
+// thay vì daemon crash.
 var (
-	embeddedCLICache string
-	embeddedCLIOnce  sync.Once
-	embeddedCLIErr   error
+	duckdbCLILocation string
+	duckdbCLILookup   sync.Once
+	duckdbCLILookupErr error
 )
 
-// getEmbeddedDuckDBCLI ghi binary DuckDB CLI từ embeddedCLIBinary ra file temp,
-// trả về đường dẫn file đã có quyền thực thi.
-func getEmbeddedDuckDBCLI() (string, error) {
-	embeddedCLIOnce.Do(func() {
-		if len(embeddedCLIBinary) == 0 {
-			embeddedCLIErr = fmt.Errorf("không đọc được CLI embedded (build constraint thiếu?)")
-			return
+// findDuckDBCLI tra cứu DuckDB CLI trên máy (env TM_DUCKDB_CLI hoặc PATH),
+// probe luôn để phát hiện sớm binary không tương thích CPU (SIGILL do thiếu AVX2).
+func findDuckDBCLI() (string, error) {
+	duckdbCLILookup.Do(func() {
+		candidates := []string{}
+		if envPath := os.Getenv("TM_DUCKDB_CLI"); envPath != "" {
+			candidates = append(candidates, envPath)
 		}
-
-		cacheDir := filepath.Join(os.TempDir(), "devtools-duckdb")
-		_ = os.MkdirAll(cacheDir, 0755)
-
-		ext := ""
+		name := "duckdb"
 		if runtime.GOOS == "windows" {
-			ext = ".exe"
+			name = "duckdb.exe"
 		}
-		outPath := filepath.Join(cacheDir, fmt.Sprintf("duckdb-%s%s", runtime.GOOS, runtime.GOARCH)+ext)
-		if err := os.WriteFile(outPath, embeddedCLIBinary, 0755); err != nil {
-			embeddedCLIErr = fmt.Errorf("ghi binary DuckDB CLI thất bại: %w", err)
+		if path, err := exec.LookPath(name); err == nil {
+			candidates = append(candidates, path)
+		}
+
+		for _, candidate := range candidates {
+			if err := probeDuckDBCLI(candidate); err != nil {
+				continue // binary hỏng/CPU không hỗ trợ → thử đường kế tiếp
+			}
+			duckdbCLILocation = candidate
+			tm_common.LogInfo(fmt.Sprintf("Dùng DuckDB CLI ngoài: %s", candidate))
 			return
 		}
 
-		// Chạy thử CLI 1 lần để phát hiện sớm binary không tương thích CPU
-		// (SIGILL do thiếu AVX2) — nếu không, lỗi chỉ lộ ra giữa chừng lúc
-		// user đang nạp file, rất khó hiểu.
-		if err := probeDuckDBCLI(outPath); err != nil {
-			embeddedCLIErr = err
-			return
-		}
-
-		embeddedCLICache = outPath
-		tm_common.LogInfo(fmt.Sprintf("Đã giải nén DuckDB CLI embedded: %s", outPath))
+		duckdbCLILookupErr = fmt.Errorf(
+			"DuckDB CLI không có sẵn trên máy này. Cài DuckDB CLI v1.5.6 (bản 1.x chạy được trên CPU không có AVX2) rồi để binary `duckdb` trong PATH, hoặc đặt biến môi trường TM_DUCKDB_CLI trỏ tới file CLI — sau đó khởi động lại daemon")
 	})
-	return embeddedCLICache, embeddedCLIErr
+	return duckdbCLILocation, duckdbCLILookupErr
 }
 
 // probeDuckDBCLI chạy CLI với "--version" để kiểm tra binary có chạy được
@@ -225,7 +228,7 @@ type stagedSheet struct {
 // runDuckDB spawn 1 tiến trình `duckdb <dbFile> -json -c "<SQL>"`, trả về toàn bộ stdout.
 // DuckDB CLI được cài -unsigned để cho phép load extension không ký (rusty_sheet).
 func runDuckDB(dbFile, sql string) ([]byte, []byte, error) {
-	cliPath, err := getEmbeddedDuckDBCLI()
+	cliPath, err := findDuckDBCLI()
 	if err != nil {
 		return nil, nil, err
 	}
@@ -253,14 +256,14 @@ func getOrCreateSession(sessionID string) (*duckdbSession, error) {
 		return v.(*duckdbSession), nil
 	}
 
-	// Đảm bảo duckdb CLI embedded có sẵn
-	if _, err := getEmbeddedDuckDBCLI(); err != nil {
+	// Đảm bảo có DuckDB CLI trên máy
+	if _, err := findDuckDBCLI(); err != nil {
 		// Lỗi CPU không hỗ trợ binary đã có sẵn thông điệp rõ ràng → trả nguyên văn.
 		var cpuErr *cpuUnsupportedError
 		if errors.As(err, &cpuErr) {
 			return nil, err
 		}
-		return nil, fmt.Errorf("DuckDB CLI embedded không có sẵn: %w", err)
+		return nil, err
 	}
 
 	// Tạo file .duckdb duy nhất cho session (trong temp dir)

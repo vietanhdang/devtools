@@ -169,7 +169,7 @@ Deploy headless/CI: đặt `CLOUDFLARE_API_TOKEN` (quyền **Cloudflare Pages: E
 | `scripts/maintenance/remove_old_tag.sh` | Xoá tag cũ local + remote theo danh sách loại trừ |
 | `scripts/fetch/fetch_all.sh` | **Điểm vào duy nhất**: fetch mọi dependency (npm, Go module, repo nguồn wasm, DuckDB CLI/ext, cimbar). `--fresh` = xoá sạch rồi kéo lại |
 | `scripts/fetch/fetch_wasm_sources.sh` | Clone external repo về `src_wasm/*/external_repo/` (nếu chưa có) |
-| `scripts/fetch/fetch_duckdb_cli.sh` | Tải DuckDB CLI cho 5 platform → `src_backend/.../duckdb/cli/` (đã nhúng vào daemon) |
+| `scripts/fetch/fetch_duckdb_cli.sh` | Tải DuckDB CLI cho 5 platform → `src_backend/.../duckdb/cli/` (không nhúng vào daemon — daemon tìm CLI qua PATH hoặc env `TM_DUCKDB_CLI`) |
 | `scripts/utils/extract_wasm_from_binary.sh` | Lấy wasm đã build sẵn từ 1 bản daemon release → `src_wasm/pkg/` (không cần toolchain) |
 | `scripts/utils/extract_go_embed.go` | Đọc cấu trúc `embed.FS` trong binary Go (ELF/Mach-O/PE) để trích file ra đĩa — cross-platform, chỉ cần Go |
 | `scripts/utils/git_pull_if_repo.sh` | Helper: pull repo nguồn, tự về nhánh mặc định nếu đang detached HEAD |

@@ -367,35 +367,11 @@ $tidyAppExit = $LASTEXITCODE
 Pop-Location
 if ($tidyAppExit -ne 0) { Fail "go mod tidy tm_app that bai (kiem tra mang / GOTOOLCHAIN)" }
 
-# ---------- 8b. Tai DuckDB CLI cho platform dich (embed vao daemon) ----------
-# go:embed pattern cli/duckdb-linux-amd64 bat buoc co file (gitignored) —
-# thieu la build loi "no matching files found". Pin v1.5.6 (ban cuoi 1.x,
-# baseline x86-64-v2) — ly do ISA xem scripts/fetch/fetch_duckdb_cli.sh.
-# Asset cua nhanh 1.x la gzip THUAN cua binary.
-$duckdbCli = Join-Path $RepoDir "src_backend\tm_core_service\internal\database\duckdb\cli\duckdb-linux-amd64"
-if (-not (Test-Path $duckdbCli)) {
-    Step "Tai DuckDB CLI v1.5.6 (linux-amd64) de embed"
-    $url = "https://github.com/duckdb/duckdb/releases/download/v1.5.6/duckdb_cli-linux-amd64.gz"
-    $gz = Join-Path $env:TEMP "duckdb_cli-linux-amd64.gz"
-    try {
-        Invoke-WebRequest -Uri $url -OutFile $gz -ErrorAction Stop
-        Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
-        $inFs = [System.IO.File]::OpenRead($gz)
-        try {
-            $outFs = [System.IO.File]::Create($duckdbCli)
-            try {
-                $gzip = New-Object System.IO.Compression.GzipStream($inFs, [System.IO.Compression.CompressionMode]::Decompress)
-                $gzip.CopyTo($outFs)
-                $gzip.Dispose()
-            } finally { $outFs.Dispose() }
-        } finally { $inFs.Dispose() }
-    } catch {
-        Fail "Tai/giai nen DuckDB CLI linux-amd64 that bai: $_ (chay thu cong: ./scripts/fetch/fetch_duckdb_cli.sh)"
-    }
-    Remove-Item $gz -Force -ErrorAction SilentlyContinue
-}
-
 # ---------- 9. Cross-compile linux/amd64 ----------
+# DuckDB CLI KHONG nhung vao daemon (tiet kiem ~59 MB): tool DuckDB tren server
+# tim CLI qua PATH hoac bien moi truong TM_DUCKDB_CLI. Neu can, cai v1.5.6
+# (baseline x86-64-v2 — ly do ISA xem scripts/fetch/fetch_duckdb_cli.sh) vao
+# image bang cach them vao Dockerfile:  COPY --from=<stage> ... hoac RUN curl.
 Step "Cross-compile Go daemon cho amd64 (pure Go, khong CGO)"
 $Version = node -p "require('./package.json').version"
 $oldGoos, $oldGoarch, $oldCgo = $env:GOOS, $env:GOARCH, $env:CGO_ENABLED
