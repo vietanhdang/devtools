@@ -1013,7 +1013,16 @@ impl Session {
         }
         let parts = match decode_multipart(&frame[1..]) {
             Ok(p) => p,
-            Err(_) => return,
+            Err(e) => {
+                // Log khung không phải multipart — có thể host gửi theo dạng
+                // chuỗi văn bản ("13|||id|||tên|||cỡ") thay vì multipart.
+                console_diag(&format!(
+                    "khung kênh trực tiếp không phải multipart: cờ={} err={e} hex={}",
+                    frame[0],
+                    diag_hex(&frame[1..]),
+                ));
+                return;
+            }
         };
         if parts.is_empty() {
             return;
@@ -1084,9 +1093,20 @@ impl Session {
                 }
             }
             13 | 14 | 15 | 16 | 21 if active => self.handle_file_message(parts),
-            5 | 33 if active && self.clipboard_allowed => {
-                if let Ok(text) = clipboard::decode_host_to_viewer(parts) {
+            5 | 33 if active => {
+                if !self.clipboard_allowed {
+                    // Ghi log để không tưởng nhầm là host không gửi clipboard —
+                    // trường hợp thường gặp: client mới mà chưa bật lại sharing.
+                    console_diag("clipboard bị bỏ vì người dùng chưa bật đồng bộ clipboard");
+                } else if let Ok(text) = clipboard::decode_host_to_viewer(parts) {
                     self.observer.clipboard(&text);
+                } else {
+                    console_diag(&format!(
+                        "clipboard không giải mã được: parts={} lens={:?} [{}]",
+                        parts.len(),
+                        parts.iter().map(|p| p.len()).collect::<Vec<_>>(),
+                        diag_hex(parts.first().copied().unwrap_or_default()),
+                    ));
                 }
             }
             49 => {
@@ -1096,8 +1116,66 @@ impl Session {
                     self.observer.view_only(self.view_only);
                 }
             }
-            _ => {}
+            _ => {
+                // Lệnh lạ — thử diễn giải như khung văn bản UTF-16LE mà host
+                // Windows gốc dùng (vd "13|||id|||tên|||cỡ" lồng trong multipart).
+                if active && !self.consume_app_text(parts) {
+                    console_diag(&format!(
+                        "lệnh không xử lý: lệnh={command} parts={} lens={:?} [{}]",
+                        parts.len(),
+                        parts.iter().map(|p| p.len()).collect::<Vec<_>>(),
+                        diag_hex(parts.first().copied().unwrap_or_default()),
+                    ));
+                }
+            }
         }
+    }
+
+    /// Thử đọc parts như khung văn bản: mỗi part là chuỗi UTF-16LE (hoặc ASCII),
+    /// lệnh dạng text "13" + field. Trả về true nếu đã xử lý message file.
+    fn consume_app_text(&mut self, parts: &[&[u8]]) -> bool {
+        let decoded: Vec<String> = parts
+            .iter()
+            .filter_map(|p| {
+                std::str::from_utf8(p)
+                    .ok()
+                    .map(str::to_string)
+                    .or_else(|| crate::wire::strict_utf16le(p).ok())
+            })
+            .collect();
+        if decoded.is_empty() {
+            return false;
+        }
+        let text = decoded.join("|||");
+        let Some(first) = decoded.first() else { return false };
+        // Chỉ rõ ý định: "13" mở đầu part 1 (offer dạng text; chunk "15" kèm byte
+        // thô không lọc được qua join nên không xử lý ở đây).
+        if first.as_str() != "13" {
+            return false;
+        }
+        let fields: Vec<&str> = text.splitn(3, "|||").collect();
+        if fields.len() != 3 {
+            return false;
+        }
+        let id = fields[1].to_string();
+        let rest: Vec<&str> = fields[2].split("|||").collect();
+        if rest.len() != 2 {
+            return false;
+        }
+        if let Ok(size) = rest[1].parse::<i64>() {
+            let offer = filetransfer::Offer {
+                transfer_id: id,
+                file_name: rest[0].to_string(),
+                size,
+            };
+            if offer.is_valid() {
+                let (messages, events) = self.files.consume(filetransfer::Message::Offer(offer));
+                self.dispatch_file_events(events);
+                self.send_file_messages(messages);
+                return true;
+            }
+        }
+        false
     }
 
     fn initialize(&mut self, parts: &[&[u8]], source: PeerSource) {
@@ -1491,6 +1569,16 @@ impl Session {
     /// Xử lý message transfer (13/14/15/16/21) từ máy đối tác.
     fn handle_file_message(&mut self, parts: &[&[u8]]) {
         let Some(message) = filetransfer::Message::decode_host_parts(parts) else {
+            // KHÔNG im lặng nữa: log khung thô để đối chiếu định dạng thật của
+            // host Windows (tên UTF-16LE, cỡ Int32, field thêm...).
+            console_diag(&format!(
+                "file message không giải mã được: lệnh={:?} parts={} lens={:?} [{}] [{}]",
+                parts.first().map(|p| diag_hex(p)),
+                parts.len(),
+                parts.iter().map(|p| p.len()).collect::<Vec<_>>(),
+                parts.get(1).map(|p| diag_hex(p)).unwrap_or_default(),
+                parts.get(2).map(|p| diag_hex(p)).unwrap_or_default(),
+            ));
             return;
         };
         let (messages, events) = self.files.consume(message);
@@ -1565,6 +1653,31 @@ fn flagged(format_flag: bool, payload: &[u8]) -> Vec<u8> {
 /// (chat, clipboard, truyền file) — xem `relay_aux_command` của client gốc.
 fn relay_aux_command(command: u8) -> bool {
     matches!(command, 5 | 33 | 12 | 29 | 30 | 13 | 14 | 15 | 16 | 21)
+}
+
+/// Log chẩn đoán ra console trình duyệt (chỉ wasm32; native dùng cho cargo test).
+/// Dùng cho những chỗ trước đây im lặng bỏ khung không giải mã được — giúp
+/// chẩn đoán định dạng thật mà host Windows gửi (vd offer file).
+#[cfg(target_arch = "wasm32")]
+fn console_diag(text: &str) {
+    web_sys::console::warn_1(&format!("[UltraViewer] {text}").into());
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn console_diag(text: &str) {
+    let _ = text;
+}
+
+/// Mô tả một part để chẩn đoán: hex tối đa 48 byte đầu.
+fn diag_hex(data: &[u8]) -> String {
+    const MAX: usize = 48;
+    let shown = &data[..data.len().min(MAX)];
+    let hex = shown.iter().map(|b| format!("{b:02x}")).collect::<Vec<_>>().join(" ");
+    if data.len() > MAX {
+        format!("{hex}… (+{} byte)", data.len() - MAX)
+    } else {
+        hex
+    }
 }
 
 /// Tên phím hợp lệ (dùng để kiểm tra nhanh trước khi gửi).

@@ -158,7 +158,7 @@ impl Message {
                 }
                 let id = valid_id(parts[1])?;
                 let name = decode_name(parts[2])?;
-                let size = integer_double(parts[3], 0)?;
+                let size = file_size(parts[3])?;
                 let offer = Offer {
                     transfer_id: id,
                     file_name: name,
@@ -211,11 +211,27 @@ impl Message {
     }
 
     /// Decode payload viewer → host (host nhận; dùng cho test đối xứng).
+    /// Payload văn bản có thể là ASCII/UTF-8 hoặc UTF-16LE (`viewer_encode`
+    /// mã hoá text frame bằng UTF-16LE — host Windows cũng gửi như vậy);
+    /// chunk "15" thì byte thô kèm sau header nên chỉ xét form ASCII.
     /// Chỉ tách header — phần byte file có thể chứa bất kỳ delimiter nào.
     pub fn decode_viewer_payload(payload: &[u8]) -> Option<Message> {
         if payload.len() > MAX_PART_SIZE + 2048 {
             return None;
         }
+        let as_utf16: Option<Vec<u8>> = {
+            let is_ascii_text = std::str::from_utf8(payload)
+                .map(|text| !text.contains('\0'))
+                .unwrap_or(false);
+            if is_ascii_text {
+                None
+            } else {
+                crate::wire::strict_utf16le(payload)
+                    .ok()
+                    .map(|text| text.into_bytes())
+            }
+        };
+        let payload: &[u8] = as_utf16.as_deref().unwrap_or(payload);
         if payload.starts_with(b"15|||") {
             let fields = split_header(payload, 3);
             if fields.len() != 4 {
@@ -629,12 +645,34 @@ fn valid_command(bytes: &[u8], command: u8) -> bool {
     bytes == [command] || bytes == [command, 0]
 }
 
-/// Tên file từ host: thử UTF-8 (bản MacViewer gửi UTF-8), chấp nhận ASCII.
+/// Tên file từ host. MacViewer gửi UTF-8, nhưng host Windows gốc làm việc với
+/// chuỗi UTF-16 nên có thể gửi tên theo UTF-16LE:
+/// - Tên ASCII gửi UTF-16LE (vd "abc" = `61 00 62 00 63 00`) vẫn hợp lệ UTF-8
+///   nhưng chứa ký tự NUL → phát hiện NUL thì diễn giải lại thành UTF-16LE.
+/// - Tên Unicode gửi UTF-16LE thì UTF-8 parse fail hẳn → thử UTF-16LE.
 fn decode_name(bytes: &[u8]) -> Option<String> {
     if bytes.len() > MAX_NAME_BYTES {
         return None;
     }
-    std::str::from_utf8(bytes).ok().map(str::to_string)
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        if !text.contains('\0') {
+            return Some(text.to_string());
+        }
+    }
+    crate::wire::strict_utf16le(bytes).ok()
+}
+
+/// Cỡ file từ host: Double8 (bản mới, khớp MacViewer) hoặc Int32LE dương
+/// (bản cũ/host Windows dùng Int32 như offset).
+fn file_size(bytes: &[u8]) -> Option<i64> {
+    if bytes.len() == 8 {
+        return integer_double(bytes, 0);
+    }
+    if bytes.len() == 4 {
+        let value = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+        return (value != 0 && value <= MAX_FILE_SIZE as u32).then_some(value as i64);
+    }
+    None
 }
 
 /// Offset chunk: Double8 (bản mới) hoặc Int32LE dương (bản cũ).
@@ -738,6 +776,39 @@ mod tests {
         let host = offer.host_to_viewer();
         let parts = crate::wire::decode_multipart(&host).unwrap();
         assert_eq!(Message::decode_host_parts(&parts), Some(Message::Offer(offer)));
+    }
+
+    // Host Windows gốc làm việc với chuỗi UTF-16 — tên file có thể gửi UTF-16LE.
+    #[test]
+    fn offer_with_utf16_name_and_int32_size() {
+        for name in ["tải liệu.txt", "abc", "đường dẫn/tà liệu.docx"] {
+            let host = encode_multipart(&[
+                &[13, 0],
+                b"3123456789012345678",
+                &crate::wire::utf16le(name),
+                &2_500_000u32.to_le_bytes(), // Int32LE 4 byte, không phải Double8
+            ]);
+            let parts = crate::wire::decode_multipart(&host).unwrap();
+            let expected = Message::Offer(Offer {
+                transfer_id: "3123456789012345678".into(),
+                file_name: name.into(),
+                size: 2_500_000,
+            });
+            assert_eq!(Message::decode_host_parts(&parts), Some(expected), "name={name:?}");
+        }
+    }
+
+    // Tên ASCII nhét UTF-16LE (các byte `61 00 62 00`) vẫn hợp lệ UTF-8 — có NUL
+    // thì phải diễn giải lại thành UTF-16, không trả về chuỗi lồng NUL.
+    #[test]
+    fn utf16_ascii_name_not_misparsed_as_utf8_with_nul() {
+        let name = decode_name(&crate::wire::utf16le("abc"));
+        assert_eq!(name.as_deref(), Some("abc"));
+        // UTF-8 thật thì giữ nguyên, kể cả tên có byte nhạy cảm.
+        assert_eq!(decode_name("report|v2.pdf".as_bytes()).as_deref(), Some("report|v2.pdf"));
+        assert_eq!(decode_name(b"").as_deref(), Some(""));
+        // UTF-16 lệch (dư byte lẻ) phải từ chối.
+        assert_eq!(decode_name(&[0x61, 0x00, 0x62]), None);
     }
 
     #[test]

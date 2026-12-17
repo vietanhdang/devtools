@@ -41,6 +41,7 @@ features = [
   "CanvasRenderingContext2d",
   "CssStyleDeclaration",
   "CloseEvent",
+  "console",
   "DomRect",
   "Element",
   "ErrorEvent",

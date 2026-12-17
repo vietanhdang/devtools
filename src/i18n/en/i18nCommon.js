@@ -1026,6 +1026,8 @@ export default {
       directToggleFailed: "Could not change the direct connection mode",
       clipboardReceived: "Clipboard received from the partner:",
       clipboardReadFailed: "Could not read the local clipboard",
+      clipboardWriteFailed:
+        "Could not write to the local clipboard — use the copy button in the log instead",
       chatPlaceholder: "Type a message...",
       send: "Send",
       typing: "The partner is typing...",

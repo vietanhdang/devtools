@@ -1020,6 +1020,7 @@ export default {
       directToggleFailed: "Không đổi được chế độ kết nối trực tiếp",
       clipboardReceived: "Đã nhận clipboard từ máy đối tác:",
       clipboardReadFailed: "Không đọc được clipboard của máy này",
+      clipboardWriteFailed: "Không ghi được vào clipboard của máy này — hãy bấm lại nút copy trong log",
       chatPlaceholder: "Nhập tin nhắn...",
       send: "Gửi",
       typing: "Máy đối tác đang nhập...",

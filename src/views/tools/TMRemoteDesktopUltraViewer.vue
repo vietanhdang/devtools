@@ -761,6 +761,10 @@ export default {
               // Máy đối tác từ chối thì giữ nguyên, không chặn phiên.
             }
           }
+          // Đồng bộ clipboard theo cấu hình đã lưu. BẮT BUỘC áp dụng lại ở
+          // mỗi kết nối: client WASM mới khởi tạo clipboard_allowed = false,
+          // chỉ gọi khi click checkbox thì kết nối sau sẽ mất cài đặt.
+          client.set_clipboard_sharing(me.currentConfigLayout.clipboardSync === true);
           const canvas = me.$refs.uvCanvas;
           if (canvas) canvas.focus();
         });
@@ -782,11 +786,7 @@ export default {
             `${me.$t("i18nCommon.ultraViewer.clipboardReceived")} ${text}`,
             "info",
           );
-          try {
-            me.$tmUtility.copyToClipboard(text, false);
-          } catch (e) {
-            // Không copy được clipboard thì chỉ ghi log.
-          }
+          me.writeClipboardFromRemote(text);
         });
         client.on_file((event) => {
           me.handleFileEvent(event);
@@ -1111,6 +1111,42 @@ export default {
         );
       }
       this.updateConfigLayout();
+    },
+
+    /**
+     * Ghi clipboard nhận từ máy đối tác vào clipboard của máy này.
+     * navigator.clipboard chỉ tồn tại ở secure context (https) và cần document
+     * focused — daemon phục vụ qua http nội bộ hoặc canvas fullscreen mất focus
+     * đều làm writeText ném lỗi → phải có fallback execCommand và báo lỗi rõ.
+     */
+    async writeClipboardFromRemote(text) {
+      let me = this;
+      try {
+        if (navigator.clipboard && document.hasFocus()) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch (e) {
+        // Rơi xuống fallback bên dưới.
+      }
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        if (!ok) throw new Error("execCommand copy failed");
+      } catch (e) {
+        // Nội dung vẫn nằm trong log (dòng "clipboardReceived") nên user
+        // copy tay được; báo để user không tưởng là host chưa gửi.
+        me.addLog(
+          `${me.$t("i18nCommon.ultraViewer.clipboardWriteFailed")}: ${me.formatError(e)}`,
+          "warn",
+        );
+      }
     },
 
     pushChat(text, local) {
